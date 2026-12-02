@@ -71,10 +71,11 @@
     <body>
         <h1>Editor</h1>
         <nav class="pages">
-            <a href="index.html"><button>Home</button></a>
+            <a href="menu.html"><button>Home</button></a>
             <a href="about.html"><button>About</button></a>
             <button>Editor</button>
             <a href="docs.html"><button>Docs</button></a>
+            <a href="status.html"><button>Status</button></a>
         </nav>
         <br>
         <button id="run">Run</button>
@@ -83,6 +84,7 @@
         <div contenteditable="true" id="textbox"></div>
         <br>
         <div id="terminal"></div>
+        <script src="https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.min.js"></script>
         <script>
             // Make sure to read the documentation, or else this will be spaghetti code for you. Still is even if you read the documentation, just less spaghetti.
             let run = document.getElementById("run")
@@ -149,7 +151,7 @@
                 }
             }
                
-            async function ask(i, val, type, words, modifiers) {
+            async function ask(i, val, type, words, Postmodifiers) {
                 let box = document.createElement("input")
                 box.type = "text"
                 box.placeholder = val
@@ -170,8 +172,8 @@
                 await new Promise((resolve) => {
                 box.addEventListener("keydown", async function (e) {
                     if (e.key === "Enter") {
-                    if (modifiers.includes("and save it in")) {
-                        vars[modifiers.split("and save it in")[1].toString().trim().replaceAll("'", "")] = box.value
+                    if (Postmodifiers.includes("and save it in")) {
+                        vars[Postmodifiers.split("and save it in")[1].toString().trim().replaceAll("'", "")] = box.value
                     }
                     box.remove()
                     resolve()
@@ -191,23 +193,23 @@
                     }
                 }
                 else {
-                    pError("Data Error: Attempted to create non-existent variable of name " + val + " at line ", (i + 1))
+                    pError("Data Error: Attempted to create existing variable of name " + val + " at line ", (i + 1))
                     errored = true
                 }
             }
 
-            async function let(i, val, type, words) {
-                 if (Object.hasOwn(vars, val)) {
-
+            async function Let(i, val, type, words) {
+                 if (Object.hasOwn(vars, words[1])) {
+                    vars[words[1]] = val
                 }
                 else {
-                    pError("Data Error: Attempted to edit contents of non-existent variable of name " + val + " at line ", (i + 1))
+                    pError("Data Error: Attempted to edit contents of non-existent variable of name " + words[1] + " at line ", (i + 1))
                     errored = true
                 }
             }
                 async function del(i, val, type, words) {
                 if (Object.hasOwn(vars, val)) {
-                    delete vars[val]
+                    delete vars[String(val)]
                 }
                 else {
                     pError("Data Error: Attempted to delete non-existent variable of name " + val + " at line ", (i + 1))
@@ -218,13 +220,6 @@
              async function err(i, val, type, words) {
                     pError(val + " at line ", (i + 1))
                     errored = true
-            }
-
-            async function execute(i, val, type, words) {
-                if (type === "number") {
-                    pError("Type Error: Incorrect type recieved at line ", (i + 1))
-                }
-                eval()
             }
 
             function toUpper(i, val, type, words) {
@@ -286,51 +281,51 @@
             }
 
 
-            function add(i, val, type, words, modifiers) {
-                if (isNaN(Number(val) + Number(modifiers.replaceAll("+", "")))) {
+            function add(i, val, type, words, Postmodifiers) {
+                if (isNaN(Number(val) + Number(Postmodifiers.replaceAll("+", "")))) {
                     pError("Aritmetic Error: Invalid addition statement with non numbers at line ", (i + 1))
                     errored = true
                     return
                 }
                 else {
-                    return Number(val) + Number(modifiers.replaceAll("+", ""))
+                    return Number(val) + Number(Postmodifiers.replaceAll("+", ""))
                 }
                 }
 
 
-            function sub(i, val, type, words, modifiers) {
-                    if (isNaN(Number(val) - Number(modifiers.replaceAll("-", "")))) {
+            function sub(i, val, type, words, Postmodifiers) {
+                    if (isNaN(Number(val) - Number(Postmodifiers.replaceAll("-", "")))) {
                     pError("Arithmetic Error: Invalid subtraction statement with non numbers at line ", (i + 1))
                     errored = true
                     return
                 }
                 else {
-                    return Number(val) - Number(modifiers.replaceAll("-", ""))
+                    return Number(val) - Number(Postmodifiers.replaceAll("-", ""))
                 }
                 } 
 
 
-                function times(i, val, type, words, modifiers) {
-                if (isNaN(Number(val) * Number(modifiers.replaceAll("*", "")))) {
+                function times(i, val, type, words, Postmodifiers) {
+                if (isNaN(Number(val) * Number(Postmodifiers.replaceAll("*", "")))) {
                     pError("Arithmetic Error: Invalid multiplication statement with non numbers at line ", (i + 1))
                     errored = true
                     return
                 }
                 else {
-                    return Number(val) * Number(modifiers.replaceAll("*", ""))
+                    return Number(val) * Number(Postmodifiers.replaceAll("*", ""))
                 }
                 }
 
 
-            function div(i, val, type, words, modifiers) {
-                    if (isNaN(Number(val) / Number(modifiers.replaceAll("/", "")))) {
+            function div(i, val, type, words, Postmodifiers) {
+                    if (isNaN(Number(val) / Number(Postmodifiers.replaceAll("/", "")))) {
                     pError("Arithmetic Error: Invalid division statement with non numbers at line ", (i + 1))
                     errored = true
                     return
                 }
                 else {
-                    if (isFinite(Number(val) / Number(modifiers.replaceAll("/", "")))) {
-                    return Number(val) / Number(modifiers.replaceAll("/", ""))
+                    if (isFinite(Number(val) / Number(Postmodifiers.replaceAll("/", "")))) {
+                    return Number(val) / Number(Postmodifiers.replaceAll("/", ""))
                     }
                     else {
                         pError("Arithmetic Error: Division by 0 at line ", (i + 1))
@@ -340,33 +335,33 @@
                 }
                 } 
 
-                function rem(i, val, type, words, modifiers) {
-                    if (isNaN(Number(val) % Number(modifiers.replaceAll("%", "")))) {
+                function rem(i, val, type, words, Postmodifiers) {
+                    if (isNaN(Number(val) % Number(Postmodifiers.replaceAll("%", "")))) {
                     pError("Arithmetic Error: Invalid modulo (remainder) statement with non numbers at line ", (i + 1))
                     errored = true
                     return
                 }
                 else {
-                    if (isFinite(Number(val) % Number(modifiers.replaceAll("%", "")))) {
-                    return Number(val) % Number(modifiers.replaceAll("%", ""))
+                    if (isFinite(Number(val) % Number(Postmodifiers.replaceAll("%", "")))) {
+                    return Number(val) % Number(Postmodifiers.replaceAll("%", ""))
                     }
                     else {
-                        pError("Arithmetic Error: Modulo (remainder) by 0 at line ", (i + 1))
+                        pError("Arithmetic Error: modulo (remainder) by 0 at line ", (i + 1))
                         errored = true
                         return
                     }
                 }
                 } 
 
-                function exp(i, val, type, words, modifiers) {
-                    if (isNaN(Number(val) ** Number(modifiers.replaceAll("^", "")))) {
+                function exp(i, val, type, words, Postmodifiers) {
+                    if (isNaN(Number(val) ** Number(Postmodifiers.replaceAll("^", "")))) {
                     pError("Arithmetic Error: Invalid exponent statement with non numbers at line ", (i + 1))
                     errored = true
                     return
                 }
                 else {
-                    if (isFinite(Number(val) ** Number(modifiers.replaceAll("^", "")))) {
-                    return Number(val) ** Number(modifiers.replaceAll("^", ""))
+                    if (isFinite(Number(val) ** Number(Postmodifiers.replaceAll("^", "")))) {
+                    return Number(val) ** Number(Postmodifiers.replaceAll("^", ""))
                     }
                     else {
                         pError("Arithmetic Error: Invalid exponent statement that results in integer overflow at line ", (i + 1))
@@ -375,6 +370,42 @@
                     }
                 }
                 } 
+
+                function lengthOf(i, val, type, words) {
+                    return String(val).length
+                }
+
+                function abs(i, val, type, words) {
+                    if (type !== "number") {
+                        pError("Type Error: Incorrect type recieved at line ", (i + 1))
+                        errored = true
+                    }
+                    return Math.abs(val)
+                }
+                function ceil(i, val, type, words) {
+                    if (type !== "number") {
+                        pError("Type Error: Incorrect type recieved at line ", (i + 1))
+                        errored = true
+                    }
+                    return Math.ceil(val)
+                }
+                function floor(i, val, type, words) {
+                    if (type !== "number") {
+                        pError("Type Error: Incorrect type recieved at line ", (i + 1))
+                        errored = true
+                    }
+                    return Math.floor(val)
+                }
+                function sqrt(i, val, type, words) {
+                    if (val < 0) {
+                        return Math.abs(val) + "i"
+                    }
+                    if (type !== "number") {
+                        pError("Type Error: Incorrect type recieved at line ", (i + 1))
+                        errored = true
+                    }
+                    return Math.sqrt(val)
+                }
 
             run.addEventListener("click", async function (e) {
                 // Basic Setup
@@ -396,10 +427,16 @@
                     let type = undefined
                     let val = undefined
                     let sample = undefined
-                    let modifiers = undefined
-                    let mod = undefined
+                    let Premodifiers = undefined
+                    let Postmodifiers = undefined
+                    let Premod = undefined
+                    let Postmod = undefined
                     
-                    if (line === "") {
+                    if (errored === true) {
+                        return
+                    }
+
+                    if (line.trim() === "") {
                         continue
                     }
 
@@ -427,8 +464,8 @@
                         case "error":
                         cmd = err
                         break
-                        case "run":
-                        cmd = execute
+                        case "let":
+                        cmd = Let
                         break
                         case "comment":
                         continue
@@ -442,7 +479,8 @@
                     if (dq1 !== dq2) {
                             type = "string"
                             val = line.substring(dq1 + 1, dq2)
-                            modifiers = line.substring(dq2 + 1, line.length).trim()
+                            Postmodifiers = line.substring(dq2 + 1, line.length).trim()
+                            Premodifiers = line.substring(cmd.length + 1, dq1 - 1).trim()
                     } else {
                             if (dq1 === dq2 && line.includes('"')) {
                             pError("Syntax Error: Missing quotation for string at line ", (i + 1))
@@ -451,12 +489,14 @@
                             } 
                             else {
                      // Checking for data
+
                     sq1 = line.indexOf("'")
                     sq2 = line.lastIndexOf("'")
                     if (sq1 !== sq2) {
                             type = "data"
                             val = vars[line.substring(sq1 + 1, sq2)]
-                            modifiers = line.substring(sq2 + 1, line.length).trim()
+                            Postmodifiers = line.substring(sq2 + 1, line.length).trim()
+                            Premodifiers = line.substring(cmd.length + 1, sq1 - 1).trim()
                     } 
                     else {
                             if (sq1 === sq2 && line.includes("'")) {
@@ -465,80 +505,110 @@
                             return
                             } 
                             else {
-                                s1 = words[1]
-                                if (!isNaN(Number(s1))) {
+                                // Say thanks to stack overflow for the line below. You know you want to.
+                                s1raw = line.match(/\b\d+([\.,]\d+)?/)
+                                if (s1raw !== null) {
+                                s1 = s1raw[0]
+                                n1 = line.indexOf(s1)
+                                if (s1 !== -1) {
                                     type = "number"
                                     val = s1
-                                    modifiers = words.slice(2).join("").trim()
+                                    Postmodifiers = words.slice(2).join("").trim()
+                                    Premodifiers = line.substring(cmd.length + 1, n1 - 1).trim()
                                  }
+                                }
                                 else {
-                                    type = undefined
-                                    val = undefined
-                                    modifiers = words.slice(2).join("").trim()
+                                type = "identity"
+                                if (words[0] === "delete") {
+                                val = words[1]
                                 }
                             }
-                            }
-                    } 
+                        }
                     }
+                } 
+            }
 
-                    // First, we need to identify the modifier
+                    // First, we need to identify the Postmodifer
 
-                    // For string and data modifiers (we don't track it)
+                    // For string and data Postmodifiers (we don't track it)
 
-                    switch (modifiers) {
+                    if (Postmodifiers) {
+                    switch (Postmodifiers) {
                         case "to uppercase":
-                        mod = toUpper
+                        Postmod = toUpper
                         break
                         case "to lowercase":
-                        mod = toLower
+                        Postmod = toLower
                         break
                         case "reversed":
-                        mod = toReverse
+                        Postmod = toReverse
                         break
                         case "trimmed":
-                        mod = toTrim
+                        Postmod = toTrim
                         break
 
                     }
 
-                    // For math modifiers
+                    // For math Postmodifiers
                     
-                    switch (modifiers.toString()[0]) {
+                    switch (Postmodifiers.toString()[0]) {
                         case "+":
-                        mod = add
+                        Postmod = add
                         break
                         case "-":
-                        mod = sub
+                        Postmod = sub
                         break
                         case "*":
-                        mod = times
+                        Postmod = times
                         break
                         case "/":
-                        mod = div
+                        Postmod = div
                         break
                         case "%":
-                        mod = rem
+                        Postmod = rem
                         break
                         case "^":
-                        mod = exp
+                        Postmod = exp
                         break
                     }
-                    if (errored === true) {
-                        return
+                    }
+
+                    if (Premodifiers) {
+                    switch (Premodifiers) {
+                        case "length of":
+                        Premod = lengthOf
+                        break
+                        case "abs of":
+                        Premod = abs
+                        break
+                        case "ceiling of":
+                        Premod = ceil
+                        break
+                        case "floor of":
+                        Premod = floor
+                        break
+                        case "sqrt of":
+                        Premod = sqrt
+                        break
+                    }
                     }
                     
-                    if (mod) {
-                        val = mod(i, val, type, words, modifiers)
+
+                    if (Postmod) {
+                        val = Postmod(i, val, type, words, Postmodifiers)
+                    }
+                    if (Premod) {
+                        val = Premod(i, val, type, words, Postmodifiers)
                     }
                     
                     // Running the command at last
 
                     if (cmd) {
                         try {
-                    await cmd(i, val, type, words, modifiers)
+                    await cmd(i, val, type, words, Postmodifiers, Premodifiers)
                         }
                         catch (err) {
-                    pError("Interpreter Error: " + err.message, (i + 1))
+                    pError("Interpreter Error: " + err.message + " at line ", (i + 1))
                     errored = true
                     return
                         }

@@ -12,7 +12,7 @@
 
             body {
                 width: 100dvw;
-                height: 590dvh;
+                height: 865dvh;
                 background: linear-gradient(rgb(230,200,0), rgb(255,150,0));
                 overflow-x: clip;
                 text-align: center;
@@ -41,10 +41,11 @@
     <body>
         <h1>Docs</h1>
         <nav class="pages">
-            <a href="index.html"><button>Home</button></a>
+            <a href="menu.html"><button>Home</button></a>
             <a href="about.html"><button>About</button></a>
             <a href="editor.html"><button>Editor</button></a>
             <button>Docs</button></a>
+            <a href="status.html"><button>Status</button></a>
         </nav>
 <p>Hello! If you are reading this, this is a special file designed for those who:</p>
 <ul>
@@ -62,7 +63,7 @@
 <span class="hljs-built_in">write</span> <span class="hljs-string">'variable'</span>
 <span class="hljs-built_in">write</span> <span class="hljs-number">0011101000101001</span>
 </code></pre><h3 id="error-">Error:</h3>
-<p>The error command writes to the terminal as well, except in an error. </p>
+<p>The error command writes to the terminal as well, except in an error.</p>
 <pre><code><span class="hljs-keyword">error </span>"Custom Error: 1 + 1 is actually 11."
 </code></pre><h3 id="ask-">Ask:</h3>
 <p>The ask command is the exact opposite of the <em>write</em> command. It gets input from the user. Similar to python&#39;s <em>input()</em> command or Node.js&#39; <em>question()</em> method. Its syntax is:</p>
@@ -96,10 +97,6 @@ ask <span class="hljs-number">00111111</span>
 </code></pre><h3 id="comment-">Comment:</h3>
 <p>This just leaves a comment, which is ignored by the interpreter. Comments that span more than 1 line are not supported. To leave a comment, do as such:</p>
 <pre><code>comment yay!!!
-</code></pre><h3 id="run-">Run:</h3>
-<p>Be <strong>very</strong> careful with this command, it can execute raw javascript based on a string or variable. This can literally edit the website and perform malicious actions. You have been warned.</p>
-<pre><code><span class="hljs-keyword">run</span><span class="bash"> <span class="hljs-string">"console.log("</span>why?!<span class="hljs-string">")"</span>
-</span><span class="hljs-keyword">run</span><span class="bash"> <span class="hljs-string">'code'</span></span>
 </code></pre><h1 id="actions">Actions</h1>
 <p>There is a difference between a <em>command</em> and an <em>action</em>. A command is like a structure. It allows you to put actions together to do stuff. Let&#39;s take an example.</p>
 <pre><code>write <span class="hljs-number">1</span> + <span class="hljs-number">1</span>
@@ -111,7 +108,9 @@ ask <span class="hljs-number">00111111</span>
 
 
 `<span class="hljs-title">command</span> <span class="hljs-title">value</span> <span class="hljs-title">operator</span> <span class="hljs-title">value</span> <span class="hljs-title">method</span>`</span>
-</code></pre><h3 id="additon-operator-">Additon Operator:</h3>
+</code></pre><p>Additionally, there are different types of methods and operators. Postmods and Premods. You can tell based on where it is placed. A Premod is placed after a command but before the value, while a Postmod is placed after a value.</p>
+<h2 id="postmods-">Postmods:</h2>
+<h3 id="additon-operator-">Additon Operator:</h3>
 <p>The addition operator allows adding numbers or equations together. It is:</p>
 <pre><code>write <span class="hljs-number">1</span> + <span class="hljs-number">1</span>
 write <span class="hljs-number">1</span> + <span class="hljs-number">-2</span> + <span class="hljs-number">1</span>
@@ -142,6 +141,22 @@ write <span class="hljs-number">1</span> / <span class="hljs-number">2</span> + 
 </code></pre><h3 id="trim-method-">Trim Method:</h3>
 <p>This method removes extra spaces and tabs in front of or behind text.</p>
 <pre><code><span class="hljs-built_in">write</span> <span class="hljs-string">" I need a cut! "</span> trimmed
+</code></pre><h2 id="premods-">Premods:</h2>
+<h3 id="abs-of-">Abs of:</h3>
+<p>This returns the absolute value of a number.</p>
+<pre><code><span class="hljs-built_in">write</span> <span class="hljs-built_in">abs</span> <span class="hljs-keyword">of</span> <span class="hljs-number">-3</span>
+</code></pre><h3 id="floor-of-">Floor of:</h3>
+<p>This returns the floor of a number, which is the number rounded down.</p>
+<pre><code><span class="hljs-built_in">write</span> floor <span class="hljs-keyword">of</span> <span class="hljs-number">9.7</span>
+</code></pre><h3 id="ceiling-of-">Ceiling of:</h3>
+<p>This returns the ceiling of a number, which is a number rounded up.</p>
+<pre><code><span class="hljs-built_in">write</span> ceiling <span class="hljs-keyword">of</span> <span class="hljs-number">5.2</span>
+</code></pre><h3 id="sqrt-of-">Sqrt of:</h3>
+<p>This returns the square root of a number.</p>
+<pre><code><span class="hljs-built_in">write</span> <span class="hljs-built_in">sqrt</span> <span class="hljs-keyword">of</span> <span class="hljs-number">9</span>
+</code></pre><h3 id="length-of-">Length of:</h3>
+<p>This returns the length of something (amount of characters)</p>
+<pre><code><span class="hljs-built_in">write</span> <span class="hljs-built_in">length</span> <span class="hljs-keyword">of</span> <span class="hljs-string">"ruler"</span>
 </code></pre><h1 id="part-2-inner-workings">Part 2: Inner Workings</h1>
 <p>Now that you are aware of how pencilscript works on the outside, it is time to look at it on the inside.</p>
 <h3 id="functions">Functions</h3>
